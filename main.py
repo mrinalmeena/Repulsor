@@ -1,11 +1,3 @@
-"""
-main.py
-IRON VISION — Become Iron Man using only hand gestures.
-
-Run:  python main.py
-Quit: press ESC or 'q'
-Keys: 'g' toggle Game Mode | 's' toggle AI Scanner | 'r' reset suit
-"""
 
 import time
 import cv2
@@ -54,13 +46,13 @@ class IronVisionApp:
         self._last_time = time.time()
         self._voice_said = set()
 
-    # ------------------------------------------------------------------ #
+
     def _say_once(self, key, line):
         if key not in self._voice_said:
             self._voice_said.add(key)
             self.sound.speak(line)
 
-    # ------------------------------------------------------------------ #
+
     def handle_home(self, frame, hands, gesture_info):
         self.hud.draw_home_screen(frame, self.hud.elapsed())
         if gesture_info["primary"] == "THUMBS_UP":
@@ -77,19 +69,17 @@ class IronVisionApp:
             self._say_once("activated", "Suit activated. Welcome, Commander.")
         return frame
 
-    # ------------------------------------------------------------------ #
+
     def handle_active(self, frame, hands, gesture_info, dt):
         t = self.hud.elapsed()
         primary = gesture_info["primary"]
         per_hand = gesture_info["per_hand"]
-
-        # slow power drain + battery so the HUD feels alive
         self.power = max(0, self.power - dt * 0.4)
         self.battery = max(0, self.battery - dt * 0.15)
         if self.power < 15 and "low_power" not in self._voice_said:
             self._say_once("low_power", "Warning. Power low.")
 
-        # ---- Game over -> fist gesture restarts -----------------------
+
         if self.game.game_over and primary == "CLOSED_FIST":
             self.game.start()
             self.sound.speak("Reactor back online.")
@@ -99,7 +89,6 @@ class IronVisionApp:
             detections = self.scanner.scan(frame)
             self.scanner.draw(frame, detections)
 
-        # ---- Per-hand power resolution -------------------------------
         if len(hands) == 2 and primary == "BOTH_OPEN":
             frame = self.effects.draw_unibeam(frame, hands[0], hands[1], t)
             if self.effects.unibeam_active_since and time.time() - self.effects.unibeam_active_since > 1.2:
@@ -146,7 +135,6 @@ class IronVisionApp:
                     self.effects.launch_missiles(hand, target)
                     self.sound.play("missile")
 
-        # missiles resolve against the game's target on impact
         self._prev_missile_count = len(self.effects.missiles)
         self.effects.update_missiles(frame, dt)
         if len(self.effects.missiles) < self._prev_missile_count:
@@ -175,7 +163,6 @@ class IronVisionApp:
         self.hud.draw_main_hud(frame, stats)
         return frame
 
-    # ------------------------------------------------------------------ #
     def run(self):
         cv2.namedWindow("IRON VISION", cv2.WINDOW_NORMAL)
         while True:
@@ -204,7 +191,6 @@ class IronVisionApp:
 
             self.particles.draw(frame)
 
-            # screen shake: small translate of the whole frame
             dx, dy = self.effects.frame_offset()
             if dx or dy:
                 shift_matrix = np.float32([[1, 0, dx], [0, 1, dy]])
