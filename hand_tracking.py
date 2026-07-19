@@ -1,10 +1,3 @@
-"""
-hand_tracking.py
-Wraps MediaPipe Hands and turns its raw landmark output into the rich,
-game-ready features Iron Vision needs: palm center, fingertip positions,
-per-finger angles/extension, rotation, pinch distance, palm direction,
-and movement speed (via simple frame-to-frame delta).
-"""
 
 import time
 import math
@@ -22,7 +15,6 @@ FINGER_NAMES = ["thumb", "index", "middle", "ring", "pinky"]
 
 
 class Hand:
-    """A single processed hand: landmarks + derived features."""
 
     def __init__(self, landmarks_px, handedness, frame_w, frame_h):
         self.landmarks = landmarks_px             # list[(x, y, z)] in pixel space
@@ -38,7 +30,7 @@ class Hand:
         self.palm_direction = self._compute_palm_direction()
         self.extended_count = sum(self.finger_states.values())
 
-        self.speed = 0.0        # filled in by HandTracker (needs history)
+        self.speed = 0.0        
 
     def _dist(self, a, b):
         return math.hypot(a[0] - b[0], a[1] - b[1])
@@ -50,11 +42,10 @@ class Hand:
         return (int(sum(xs) / len(xs)), int(sum(ys) / len(ys)))
 
     def _compute_finger_states(self):
-        """Extended vs. curled, per finger, tolerant of hand rotation."""
         states = {}
         wrist = self.landmarks[0]
 
-        # Thumb: compare tip distance from pinky-MCP vs IP joint distance (works across rotation)
+       
         thumb_tip = self.landmarks[4]
         thumb_ip = self.landmarks[3]
         pinky_mcp = self.landmarks[17]
@@ -64,18 +55,16 @@ class Hand:
             tip = self.landmarks[FINGER_TIPS[i]]
             pip = self.landmarks[FINGER_PIPS[i]]
             mcp = self.landmarks[FINGER_MCPS[i]]
-            # Extended if tip is further from wrist than the pip joint
+           
             states[name] = self._dist(tip, wrist) > self._dist(pip, wrist) > self._dist(mcp, wrist)
         return states
 
     def _compute_rotation(self):
-        """Rough wrist rotation angle in degrees, using wrist->middle_mcp vector."""
         wrist = self.landmarks[0]
         middle_mcp = self.landmarks[9]
         return math.degrees(math.atan2(middle_mcp[1] - wrist[1], middle_mcp[0] - wrist[0]))
 
     def _compute_palm_direction(self):
-        """Approximate palm normal direction using cross product of two edge vectors (z-based)."""
         wrist = np.array(self.landmarks[0])
         index_mcp = np.array(self.landmarks[5])
         pinky_mcp = np.array(self.landmarks[17])
@@ -88,7 +77,6 @@ class Hand:
         return tuple((normal / norm).tolist())
 
     def finger_angle(self, finger_name):
-        """Angle (degrees) between the finger's proximal and distal segments — a bend measure."""
         i = FINGER_NAMES.index(finger_name)
         tip = np.array(self.landmarks[FINGER_TIPS[i]])
         pip = np.array(self.landmarks[FINGER_PIPS[i]])
@@ -100,7 +88,6 @@ class Hand:
 
 
 class HandTracker:
-    """High-level tracker: feed it frames, get back a list of Hand objects."""
 
     def __init__(self, max_hands=2, detection_conf=0.7, tracking_conf=0.6):
         self.hands_model = mp_hands.Hands(
@@ -109,7 +96,7 @@ class HandTracker:
             min_detection_confidence=detection_conf,
             min_tracking_confidence=tracking_conf,
         )
-        self._last_centers = {}   # handedness -> (pos, timestamp)
+        self._last_centers = {}   
 
     def process(self, frame_bgr):
         h, w = frame_bgr.shape[:2]
@@ -124,7 +111,7 @@ class HandTracker:
                 label = handed.classification[0].label  # "Left"/"Right" (mirrored, since selfie view)
                 hand = Hand(pts, label, w, h)
 
-                # movement speed via previous frame center
+                
                 now = time.time()
                 prev = self._last_centers.get(label)
                 if prev:
@@ -139,7 +126,6 @@ class HandTracker:
         return hands_out
 
     def draw_landmarks(self, frame, mp_results_hand_landmarks):
-        # kept for optional debug drawing via raw mediapipe results if needed
         mp_draw.draw_landmarks(frame, mp_results_hand_landmarks, mp_hands.HAND_CONNECTIONS)
 
     def close(self):
