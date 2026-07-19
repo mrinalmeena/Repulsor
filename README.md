@@ -11,7 +11,7 @@ unibeam, an AI object scanner, and a drone-shooting game mode.
 ```bash
 cd iron_vision
 python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
+source venv/bin/activate     
 pip install -r requirements.txt
 python main.py
 ```
@@ -24,14 +24,14 @@ If you don't want the object-detection scanner, comment out `ultralytics` in
 
 | Input | Action |
 |---|---|
-| 👍 Thumbs Up (on home screen) | Activate the suit |
-| ✋ Open Palm | Raise energy shield (or fire repulsor if charged) |
-| ✊ Closed Fist (hold) | Charge repulsor |
-| ✋ after charging | Fire repulsor blast |
-| ☝️ Index Finger | Laser beam |
-| 🤏 Pinch | Charge an energy ball (distance = power) |
-| ✌️ Victory | Lock target + launch missiles |
-| 🖐️🖐️ Both Hands Open | UNIBEAM |
+| Thumbs Up (on home screen) | Activate the suit |
+| Open Palm | Raise energy shield (or fire repulsor if charged) |
+| Closed Fist (hold) | Charge repulsor |
+| after charging | Fire repulsor blast |
+| Index Finger | Laser beam |
+| Pinch | Charge an energy ball (distance = power) |
+| Victory | Lock target + launch missiles |
+|  Both Hands Open | UNIBEAM |
 | `g` key | Toggle drone Game Mode |
 | `s` key | Toggle AI Scanner (object detection) |
 | `r` key | Reset / power down the suit |
@@ -41,19 +41,19 @@ If you don't want the object-detection scanner, comment out `ultralytics` in
 
 ```
 iron_vision/
-├── main.py                 # App state machine (HOME → ACTIVATING → ACTIVE) & render loop
-├── hand_tracking.py        # MediaPipe wrapper → Hand objects (landmarks, angles, rotation, speed…)
-├── gesture_detector.py     # Hand features → named gestures (static + swipe/push/pull)
-├── hud.py                  # Home screen, activation sequence, always-on HUD (rings, compass, radar…)
-├── effects.py               # Shield / repulsor / laser / pinch / missiles / unibeam
-├── object_detection.py     # YOLOv8-powered "AI Scanner" mode
-├── game_mode.py            # Drone-shooting arcade layer (score/accuracy/combo)
-├── utils.py                 # Threaded camera, FPS counter, color/math helpers
-├── particles/particle_system.py   # Glow/spark/smoke/electric/shockwave particle engine
-├── sounds/sound_manager.py        # pygame SFX + pyttsx3 Jarvis-style voice lines
-├── sounds/                  # Drop .wav files here (startup.wav, laser.wav, etc.)
-├── assets/                  # Any images/fonts you want to add
-└── models/                  # YOLO weights get cached here
+├── main.py                
+├── hand_tracking.py       
+├── gesture_detector.py    
+├── hud.py                  
+├── effects.py              
+├── object_detection.py   
+├── game_mode.py            
+├── utils.py              
+├── particles/particle_system.py   
+├── sounds/sound_manager.py       
+├── sounds/                  
+├── assets/                 
+└── models/                 
 ```
 
 ## Notes for extending it
