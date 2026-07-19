@@ -1,8 +1,3 @@
-"""
-gesture_detector.py
-Turns processed Hand objects (from hand_tracking.py) into named gestures,
-including simple temporal gestures like swipes that need a short history.
-"""
 
 import time
 from collections import deque
@@ -14,9 +9,6 @@ class GestureDetector:
         self.last_gesture = "NONE"
         self.last_swipe_time = 0
 
-    # ------------------------------------------------------------------ #
-    # Single-hand static gestures
-    # ------------------------------------------------------------------ #
     def classify_single(self, hand):
         f = hand.finger_states
 
@@ -45,24 +37,17 @@ class GestureDetector:
         if f["thumb"] and f["pinky"] and not f["index"] and not f["middle"] and not f["ring"]:
             return "CALL_ME"
 
-        # Pinch: thumb+index close, other fingers curled
         if hand.pinch_distance < 45 and not f["middle"] and not f["ring"] and not f["pinky"]:
             return "PINCH"
 
         return "UNKNOWN"
 
-    # ------------------------------------------------------------------ #
-    # Two-hand gestures
-    # ------------------------------------------------------------------ #
     def classify_two(self, hand_a, hand_b):
         ga, gb = self.classify_single(hand_a), self.classify_single(hand_b)
         if ga == "OPEN_PALM" and gb == "OPEN_PALM":
             return "BOTH_OPEN"
         return None
 
-    # ------------------------------------------------------------------ #
-    # Temporal gestures (swipe, push, pull) — needs recent history
-    # ------------------------------------------------------------------ #
     def update_history(self, hands):
         self.history.append((time.time(), [h.palm_center for h in hands]))
 
@@ -71,7 +56,6 @@ class GestureDetector:
         if len(self.history) < 4:
             return None
         now_t, _ = self.history[-1]
-        # find a sample ~0.25s ago
         ref = None
         for t, centers in reversed(self.history):
             if now_t - t >= 0.18 and centers:
@@ -101,9 +85,6 @@ class GestureDetector:
             return "PULL_BACK"
         return None
 
-    # ------------------------------------------------------------------ #
-    # Main entry point
-    # ------------------------------------------------------------------ #
     def detect(self, hands):
         """
         hands: list[Hand]
