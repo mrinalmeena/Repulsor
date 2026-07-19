@@ -1,10 +1,3 @@
-"""
-leaderboard.py
-Tiny local high-score board for Drone Defense. Stores the top N runs
-(score, wave reached, kills, date) in a JSON file next to the project
-so your best runs persist across sessions — no server, no account.
-"""
-
 import os
 import json
 import time
@@ -35,7 +28,7 @@ class Leaderboard:
             with open(self.path, "w") as f:
                 json.dump(self.entries, f, indent=2)
         except OSError:
-            pass  # non-fatal — game keeps running even if disk write fails
+            pass  
 
     def submit(self, score, wave, kills):
         """Add a run, keep only the top `max_entries` by score, persist to disk.
