@@ -1,10 +1,3 @@
-"""
-hud.py
-Everything that draws the Iron Man style heads-up display: the home
-screen, the suit-activation sequence, and the always-on HUD (power,
-FPS, gesture name, compass, radar, crosshair, glass panels).
-"""
-
 import time
 import math
 import cv2
@@ -25,7 +18,7 @@ def glass_panel(img, x, y, w, h, color=Colors.CYAN, alpha=0.18, border=True):
     cv2.addWeighted(overlay2, alpha * 0.3, img, 1 - alpha * 0.3, 0, img)
     if border:
         cv2.rectangle(img, (x, y), (x + w, y + h), color, 1, cv2.LINE_AA)
-        # corner ticks for a sci-fi look
+        
         tick = 10
         for cx, cy, dx, dy in [(x, y, 1, 1), (x + w, y, -1, 1), (x, y + h, 1, -1), (x + w, y + h, -1, -1)]:
             cv2.line(img, (cx, cy), (cx + dx * tick, cy), color, 2)
@@ -62,16 +55,12 @@ class HUD:
         self.w, self.h = frame_w, frame_h
         self.start_time = time.time()
         self.suit_activated = False
-        self.activation_progress = 0.0   # 0..1 during boot animation
+        self.activation_progress = 0.0 
         self.compass_heading = 0.0
 
-    # ------------------------------------------------------------------ #
     def elapsed(self):
         return time.time() - self.start_time
 
-    # ------------------------------------------------------------------ #
-    # HOME SCREEN
-    # ------------------------------------------------------------------ #
     def draw_home_screen(self, img, t):
         overlay = img.copy()
         cv2.rectangle(overlay, (0, 0), (self.w, self.h), (0, 0, 0), -1)
@@ -79,7 +68,7 @@ class HUD:
 
         cx, cy = self.w // 2, self.h // 2 - 40
 
-        # rotating rings behind title
+        
         draw_rotating_ring(img, (cx, cy), 160, (t * 60) % 360, Colors.CYAN, 2)
         draw_rotating_ring(img, (cx, cy), 190, (-t * 40) % 360, Colors.ARC_BLUE, 1, arc_len=180)
         draw_hexagon(img, (cx, cy), 130, Colors.CYAN, 1, rotation=t * 20)
@@ -100,11 +89,10 @@ class HUD:
         color = tuple(int(c * (0.5 + 0.5 * pulse)) for c in Colors.HOT_ORANGE)
         draw_text(img, prompt, (cx - pw // 2, self.h - 60), 0.7, color, 2)
 
-        # scanning line
+  
         scan_y = int((math.sin(t * 1.2) * 0.5 + 0.5) * self.h)
         cv2.line(img, (0, scan_y), (self.w, scan_y), Colors.CYAN, 1, cv2.LINE_AA)
 
-        # floating particles (cheap decorative dots)
         for i in range(30):
             px = int((math.sin(t * 0.5 + i) * 0.5 + 0.5) * self.w)
             py = int((i * 37 + t * 30) % self.h)
@@ -112,9 +100,6 @@ class HUD:
 
         return img
 
-    # ------------------------------------------------------------------ #
-    # SUIT ACTIVATION SEQUENCE
-    # ------------------------------------------------------------------ #
     def draw_activation(self, img, progress):
         """progress: 0..1"""
         cx, cy = self.w // 2, self.h // 2
@@ -135,9 +120,6 @@ class HUD:
 
         return img
 
-    # ------------------------------------------------------------------ #
-    # MAIN HUD (always-on overlay once suit is active)
-    # ------------------------------------------------------------------ #
     def draw_main_hud(self, img, stats):
         """
         stats: dict with keys -> power, fps, gesture, ai_status, weapon,
@@ -146,7 +128,6 @@ class HUD:
         t = self.elapsed()
         w, h = self.w, self.h
 
-        # ---- Top-left: system status panel -----------------------------
         glass_panel(img, 15, 15, 260, 130)
         draw_text(img, "IRON VISION OS", (28, 40), 0.55, Colors.CYAN, 1)
         draw_text(img, f"FPS: {stats.get('fps', 0):.0f}", (28, 65), 0.5, Colors.WHITE, 1)
@@ -154,7 +135,6 @@ class HUD:
         draw_text(img, f"AI STATUS: {stats.get('ai_status', 'ONLINE')}", (28, 111), 0.5, Colors.GREEN, 1)
         draw_text(img, f"HANDS: {stats.get('hands_count', 0)}", (28, 132), 0.45, Colors.WHITE, 1)
 
-        # ---- Top-right: threat / weapon panel ---------------------------
         glass_panel(img, w - 275, 15, 260, 130, color=Colors.HOT_ORANGE)
         draw_text(img, "COMBAT SYSTEMS", (w - 262, 40), 0.55, Colors.HOT_ORANGE, 1)
         draw_text(img, f"WEAPON: {stats.get('weapon', 'REPULSOR')}", (w - 262, 65), 0.5, Colors.WHITE, 1)
@@ -163,7 +143,6 @@ class HUD:
         clock_str = time.strftime("%H:%M:%S")
         draw_text(img, clock_str, (w - 262, 132), 0.45, Colors.CYAN, 1)
 
-        # ---- Bottom-left: power meter -----------------------------------
         power = clamp(stats.get("power", 0), 0, 100)
         bar_x, bar_y, bar_w, bar_h = 30, h - 70, 220, 22
         glass_panel(img, bar_x - 10, bar_y - 25, bar_w + 20, bar_h + 40, color=Colors.ARC_BLUE)
@@ -173,7 +152,6 @@ class HUD:
         bar_color = Colors.GREEN if power > 40 else Colors.RED
         cv2.rectangle(img, (bar_x, bar_y), (bar_x + fill_w, bar_y + bar_h), bar_color, -1)
 
-        # ---- Bottom-right: battery + heart reactor -----------------------
         glass_panel(img, w - 250, h - 95, 235, 65, color=Colors.CYAN)
         draw_text(img, f"BATTERY: {stats.get('battery', 100)}%", (w - 238, h - 70), 0.5, Colors.WHITE, 1)
         hr = stats.get("heart_rate", 72)
@@ -181,7 +159,6 @@ class HUD:
         draw_text(img, f"REACTOR: {hr} bpm", (w - 238, h - 48), 0.5, Colors.RED, 1)
         cv2.circle(img, (w - 30, h - 55), 5 + pulse // 3, Colors.RED, -1)
 
-        # ---- Center crosshair ---------------------------------------------
         cx, cy = w // 2, h // 2
         cv2.line(img, (cx - 15, cy), (cx - 5, cy), Colors.CYAN, 1)
         cv2.line(img, (cx + 5, cy), (cx + 15, cy), Colors.CYAN, 1)
@@ -189,7 +166,6 @@ class HUD:
         cv2.line(img, (cx, cy + 5), (cx, cy + 15), Colors.CYAN, 1)
         cv2.circle(img, (cx, cy), 22, Colors.CYAN, 1, cv2.LINE_AA)
 
-        # ---- Compass (top center) ------------------------------------------
         self.compass_heading = (self.compass_heading + 0.2) % 360
         comp_cx, comp_y = w // 2, 35
         comp_w = 220
@@ -205,7 +181,7 @@ class HUD:
                 draw_text(img, d, (x - 5, comp_y + 5), 0.4, Colors.CYAN, 1)
         cv2.line(img, (comp_cx, comp_y - 12), (comp_cx, comp_y + 12), Colors.HOT_ORANGE, 1)
 
-        # ---- Mini radar (bottom center) -------------------------------------
+
         rad_cx, rad_cy, rad_r = w // 2, h - 90, 45
         cv2.circle(img, (rad_cx, rad_cy), rad_r, Colors.CYAN, 1, cv2.LINE_AA)
         cv2.circle(img, (rad_cx, rad_cy), rad_r * 2 // 3, Colors.CYAN, 1, cv2.LINE_AA)
