@@ -1,20 +1,4 @@
-"""
-game_mode.py
-IRON VISION — DRONE DEFENSE
 
-Drones spawn at the screen edge and fly toward your arc reactor (screen
-center). You defend it by:
-  - Aiming the INDEX FINGER laser at a drone and holding it there —
-    sustained aim burns the drone down (a lock-on ring fills up).
-  - Firing the REPULSOR (charge fist, release palm) for an AOE blast
-    that instantly destroys everything in range — good for swarms.
-  - MISSILES (victory sign) one-shot whatever is target-locked.
-
-If a drone reaches the reactor, you take damage. Health hits 0 -> game
-over screen. Waves get faster/denser the longer you survive. This is
-the actual "game" — the powers from effects.py are the verbs, this file
-is what gives them a reason to exist.
-"""
 
 import time
 import random
@@ -26,7 +10,7 @@ from hud import draw_text, glass_panel, draw_glow_circle
 from leaderboard import Leaderboard
 
 CORE_HEALTH_MAX = 100
-LASER_LOCK_TIME = 0.55      # seconds of sustained aim needed to kill a drone with laser
+LASER_LOCK_TIME = 0.55     
 DRONE_BASE_SPEED = 55
 DRONE_HIT_RADIUS = 30
 
@@ -102,8 +86,6 @@ class GameMode:
         self.last_rank = None
         self.last_is_high_score = False
         self._submitted_this_run = False
-
-    # ------------------------------------------------------------------ #
     def start(self):
         self.active = True
         self.game_over = False
@@ -127,7 +109,6 @@ class GameMode:
         self.wave_speed_mult = 1.0 + (self.wave - 1) * 0.12
         self._spawn_queue = 3 + self.wave
 
-    # ------------------------------------------------------------------ #
     def update(self, dt):
         if not self.active or self.game_over:
             return
