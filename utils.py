@@ -1,9 +1,3 @@
-"""
-utils.py
-Small shared helpers used across the whole project: vector math, color
-lerps, FPS counting, and a tiny threaded camera reader so capture never
-blocks the render loop.
-"""
 
 import time
 import math
@@ -11,10 +5,6 @@ import threading
 import cv2
 import numpy as np
 
-
-# --------------------------------------------------------------------------- #
-# Colors (BGR, because OpenCV)
-# --------------------------------------------------------------------------- #
 class Colors:
     CYAN = (255, 255, 0)
     ARC_BLUE = (255, 191, 0)
@@ -49,9 +39,6 @@ def angle_between(p1, p2):
     return math.degrees(math.atan2(p2[1] - p1[1], p2[0] - p1[0]))
 
 
-# --------------------------------------------------------------------------- #
-# FPS counter
-# --------------------------------------------------------------------------- #
 class FPSCounter:
     def __init__(self, smoothing=0.9):
         self.smoothing = smoothing
@@ -68,9 +55,6 @@ class FPSCounter:
         return self.fps
 
 
-# --------------------------------------------------------------------------- #
-# Threaded camera capture — keeps frame grabbing off the main render thread
-# --------------------------------------------------------------------------- #
 class ThreadedCamera:
     def __init__(self, src=0, width=1280, height=720):
         self.cap = cv2.VideoCapture(src, cv2.CAP_DSHOW if cv2.os.name == "nt" else 0) \
