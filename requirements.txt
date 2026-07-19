@@ -1,0 +1,8 @@
+opencv-python>=4.9.0
+mediapipe>=0.10.9
+numpy>=1.26.0
+pygame>=2.5.2
+pyttsx3>=2.90
+# Optional (object detection mode). Comment out if you don't need it —
+# the app runs fine without it, the AI Scanner will just stay disabled.
+ultralytics>=8.1.0
