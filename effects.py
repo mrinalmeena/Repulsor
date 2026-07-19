@@ -1,9 +1,4 @@
-"""
-effects.py
-Implements each "superpower": takes the current gesture + hand data and
-draws the corresponding cinematic effect, driving the particle system
-from particles/particle_system.py.
-"""
+
 
 import time
 import math
@@ -19,14 +14,12 @@ from hud import draw_hexagon, draw_rotating_ring, draw_text
 class EffectsEngine:
     def __init__(self, particle_system: ParticleSystem):
         self.ps = particle_system
-        self.repulsor_charge = 0.0     # 0..1, builds while fist is held
+        self.repulsor_charge = 0.0     
         self.pinch_energy = 0.0
-        self.missiles = []             # active missile projectiles
+        self.missiles = []            
         self.last_missile_launch = 0
         self.unibeam_active_since = None
-        self.screen_shake = 0.0        # magnitude, decays each frame
-
-    # ------------------------------------------------------------------ #
+        self.screen_shake = 0.0      
     def frame_offset(self):
         """Call once per frame to get a (dx, dy) shake offset, and decay it."""
         if self.screen_shake <= 0:
@@ -38,9 +31,6 @@ class EffectsEngine:
             self.screen_shake = 0
         return int(dx), int(dy)
 
-    # ------------------------------------------------------------------ #
-    # 2. PALM FORWARD -> Blue energy shield
-    # ------------------------------------------------------------------ #
     def draw_shield(self, img, hand, t):
         cx, cy = hand.palm_center
         radius = 90
@@ -53,9 +43,6 @@ class EffectsEngine:
             self.ps.emit_glow(cx, cy, Colors.CYAN, n=2, speed=60, radius=4)
         return img
 
-    # ------------------------------------------------------------------ #
-    # 3 & 4. CLOSED FIST -> charge repulsor, OPEN PALM after -> fire
-    # ------------------------------------------------------------------ #
     def charge_repulsor(self, hand, dt):
         self.repulsor_charge = clamp(self.repulsor_charge + dt * 0.6, 0, 1)
         cx, cy = hand.palm_center
@@ -94,9 +81,6 @@ class EffectsEngine:
         draw_glow_circle(img, (cx, cy), int(20 + 30 * power), Colors.WHITE, intensity=0.6)
         return img
 
-    # ------------------------------------------------------------------ #
-    # 5. INDEX FINGER -> laser beam
-    # ------------------------------------------------------------------ #
     def draw_laser(self, img, hand):
         tip = hand.finger_tips["index"][:2]
         pip = hand.landmarks[6][:2]
@@ -115,9 +99,6 @@ class EffectsEngine:
             self.ps.emit_spark(end[0], end[1], Colors.RED, n=6, speed=120)
         return img
 
-    # ------------------------------------------------------------------ #
-    # 6. PINCH -> energy ball that grows with distance, release = pulse
-    # ------------------------------------------------------------------ #
     def update_pinch(self, hand):
         cx, cy = (hand.finger_tips["thumb"][0] + hand.finger_tips["index"][0]) // 2, \
                  (hand.finger_tips["thumb"][1] + hand.finger_tips["index"][1]) // 2
@@ -138,9 +119,6 @@ class EffectsEngine:
         self.screen_shake = max(self.screen_shake, 6 * energy)
         return img
 
-    # ------------------------------------------------------------------ #
-    # 7. VICTORY -> launch missiles at a locked target (screen center demo)
-    # ------------------------------------------------------------------ #
     def launch_missiles(self, hand, target):
         now = time.time()
         if now - self.last_missile_launch < 1.2:
@@ -185,9 +163,6 @@ class EffectsEngine:
         draw_text(img, "TARGET LOCKED", (cx - 60, cy - r - 15), 0.5, Colors.RED, 2)
         return img
 
-    # ------------------------------------------------------------------ #
-    # 8. BOTH HANDS OPEN -> UNIBEAM
-    # ------------------------------------------------------------------ #
     def draw_unibeam(self, img, hand_a, hand_b, t):
         if self.unibeam_active_since is None:
             self.unibeam_active_since = time.time()
