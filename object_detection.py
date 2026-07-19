@@ -1,10 +1,3 @@
-"""
-object_detection.py
-"AI Scanner" mode — triggered by an open-palm (five fingers) gesture.
-Uses YOLOv8 (ultralytics) if installed; otherwise degrades gracefully
-and tells the HUD the scanner is offline instead of crashing.
-"""
-
 import cv2
 from utils import Colors
 from hud import draw_text
@@ -48,12 +41,12 @@ class ObjectScanner:
         for d in detections:
             x1, y1, x2, y2 = d["box"]
             cv2.rectangle(img, (x1, y1), (x2, y2), Colors.CYAN, 2, cv2.LINE_AA)
-            # corner brackets, sci-fi style
+
             tick = 12
             for cx, cy, dx, dy in [(x1, y1, 1, 1), (x2, y1, -1, 1), (x1, y2, 1, -1), (x2, y2, -1, -1)]:
                 cv2.line(img, (cx, cy), (cx + dx * tick, cy), Colors.CYAN, 3)
                 cv2.line(img, (cx, cy), (cx, cy + dy * tick), Colors.CYAN, 3)
-            # fake distance estimate from box size (bigger = closer)
+
             box_h = y2 - y1
             distance_m = max(0.3, round(180.0 / max(box_h, 1), 1))
             label = f"{d['label'].upper()} {d['conf']*100:.0f}% | {distance_m}m"
