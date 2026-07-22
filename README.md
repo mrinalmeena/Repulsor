@@ -20,6 +20,61 @@ If you don't want the object-detection scanner, comment out `ultralytics` in
 `requirements.txt` — everything else still runs. On first "AI Scanner" use,
 `ultralytics` will auto-download the small `yolov8n.pt` weights.
 
+## Python Compatibility
+
+
+This project has been tested and verified to work with:
+
+```bash
+
+- **Python 3.11** (Recommended)
+
+Some users may encounter compatibility issues when using **Python 3.12 or newer**, particularly with the `mediapipe` package.
+
+### Common Error
+
+If you see the following error while running the project:
+
+```text
+File "/path/to/hand_tracking.py", line 8, in <module>
+    mp_hands = mp.solutions.hands
+AttributeError: module 'mediapipe' has no attribute 'solutions'
+```
+
+it is most likely due to MediaPipe compatibility with your Python version.
+
+### Recommended Solution
+
+Use **Python 3.11** to create a virtual environment and install the project dependencies:
+
+```bash
+python3.11 -m venv venv
+
+# Linux/macOS
+source venv/bin/activate
+
+# Windows
+venv\Scripts\activate
+
+pip install -r requirements.txt
+```
+
+Verify your Python version:
+
+```bash
+python --version
+```
+
+Expected output:
+
+```text
+Python 3.11.x
+```
+
+> **Note:** If you are using Python 3.12 or newer and encounter this issue, consider using Python 3.11 until MediaPipe provides full compatibility.
+
+
+
 ## Controls
 
 | Input | Action |
